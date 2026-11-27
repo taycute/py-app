@@ -10,6 +10,10 @@ RUN useradd --create-home --uid 1000 appuser
 COPY requirements.txt requirements.txt
 RUN pip install --no-cache-dir -r requirements.txt gunicorn
 
+# Build tools are not needed at runtime; removing them also clears their CVEs from the image.
+RUN pip install --no-cache-dir --upgrade wheel jaraco.context \
+ && pip uninstall -y pip setuptools wheel jaraco.context
+
 COPY --chown=appuser:appuser . .
 RUN mkdir -p /app/instance && chown appuser:appuser /app/instance
 

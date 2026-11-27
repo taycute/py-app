@@ -11,7 +11,7 @@ permissions:
   packages: write
 
 env:
-  IMAGE: ghcr.io/taycute/py-app
+  IMAGE: ghcr.io/taycute/py-app-v2
 
 jobs:
   test:

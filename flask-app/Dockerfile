@@ -7,6 +7,11 @@ WORKDIR /app
 
 RUN useradd --create-home --uid 1000 appuser
 
+# Patch OS-level CVEs from the base image (e.g. libzstd1).
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends libzstd1 \
+ && rm -rf /var/lib/apt/lists/*
+
 COPY requirements.txt requirements.txt
 RUN pip install --no-cache-dir -r requirements.txt gunicorn
 

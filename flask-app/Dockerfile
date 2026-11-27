@@ -1,7 +1,19 @@
-FROM public.ecr.aws/adelagon/python:3.8.3-wee-optimized-lto
+FROM python:3.11-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
+
+WORKDIR /app
+
+RUN useradd --create-home --uid 1000 appuser
+
 COPY requirements.txt requirements.txt
-RUN pip3 install -r requirements.txt
-COPY . .
-ENV FLASK_APP=app.py
-ENV FLASK_ENV=development
-CMD ["flask", "run", "--port=5000", "--host=0.0.0.0"]
+RUN pip install --no-cache-dir -r requirements.txt gunicorn
+
+COPY --chown=appuser:appuser . .
+RUN mkdir -p /app/instance && chown appuser:appuser /app/instance
+
+USER appuser
+EXPOSE 5000
+
+CMD ["gunicorn", "--bind", "0.0.0.0:5000", "--workers", "2", "--timeout", "60", "app:app"]
